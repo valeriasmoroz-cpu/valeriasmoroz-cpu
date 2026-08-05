@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fee Calculation Comparison Tool</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#e8ecef;color:#222;font-size:13px;min-height:100vh;}
+
+/* TOP BAR */
+.topbar{background:#fff;border-bottom:1px solid #d0d5db;padding:0 24px;height:46px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.07);}
+.topbar-title{font-size:14px;font-weight:700;color:#1a1a2e;}
+.user-block{display:flex;align-items:center;gap:8px;}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:#4a6fa5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:600;color:#222;}
+.user-email{font-size:11px;color:#888;}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.login-card{background:#fff;border-radius:6px;padding:36px 40px;width:360px;box-shadow:0 2px 14px rgba(0,0,0,.1);border:1px solid #d0d5db;}
+.login-card h2{font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:3px;}
+.login-card p{font-size:11px;color:#999;margin-bottom:22px;}
+.role-btns{display:flex;gap:8px;margin-bottom:18px;}
+.role-btn{flex:1;padding:9px 8px;border:1.5px solid #d0d5db;border-radius:4px;background:#fff;cursor:pointer;text-align:center;font-size:12px;font-weight:600;color:#666;transition:all .15s;}
+.role-btn.active{border-color:#3d8b5c;background:#f0faf4;color:#2a6b45;}
+.frow{margin-bottom:13px;}
+.frow label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:4px;}
+.frow input{width:100%;padding:7px 10px;border:1px solid #d0d5db;border-radius:4px;font-size:13px;font-family:inherit;}
+.frow input:focus{outline:none;border-color:#3d8b5c;}
+.login-err{color:#b71c1c;font-size:12px;margin-bottom:10px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:inherit;}
+.btn-green{background:#3d8b5c;color:#fff;}
+.btn-green:hover{background:#2f6e48;}
+.btn-gray{background:#fff;color:#444;border:1px solid #d0d5db;}
+.btn-gray:hover{background:#f5f5f5;}
+.btn-red{background:#c0392b;color:#fff;}
+.btn-red:hover{background:#922b1e;}
+.btn-sm{padding:5px 11px;font-size:11px;}
+.btn-full{width:100%;justify-content:center;padding:10px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* PAGE WRAP */
+.page-wrap{max-width:860px;margin:0 auto;padding:18px 20px 40px;}
+
+/* TABS */
+.tab-pills{display:flex;gap:6px;margin-bottom:14px;}
+.tab-pill{padding:5px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:#dde2e7;color:#555;}
+.tab-pill.active{background:#3d8b5c;color:#fff;}
+
+/* ADMIN NAV */
+.admin-nav{display:flex;gap:0;border:1px solid #d0d5db;border-radius:4px;overflow:hidden;width:fit-content;}
+.admin-nav-btn{padding:6px 16px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:#fff;color:#555;border-right:1px solid #d0d5db;}
+.admin-nav-btn:last-child{border-right:none;}
+.admin-nav-btn.active{background:#3d8b5c;color:#fff;}
+
+/* CARD */
+.card{background:#fff;border:1px solid #d0d5db;border-radius:5px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden;}
+.card-hdr{padding:10px 16px;font-size:13px;font-weight:700;color:#1a1a2e;border-bottom:1px solid #eaecef;display:flex;align-items:center;justify-content:space-between;}
+.card-body{padding:14px 16px;}
+
+/* CHECKBOXES */
+.cb-group{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.cb-item{display:flex;align-items:flex-start;gap:9px;}
+.cb-item input[type=checkbox]{margin-top:2px;width:13px;height:13px;flex-shrink:0;accent-color:#3d8b5c;cursor:pointer;}
+.cb-item label{font-size:12.5px;color:#333;cursor:pointer;line-height:1.45;}
+
+/* MODE BADGE */
+.mode-badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;margin-left:8px;}
+.mb-simple{background:#e0f5ea;color:#2a6b45;}
+.mb-extended{background:#dbeafe;color:#1e429f;}
+.mb-advanced{background:#fff3e0;color:#b35f00;}
+.mb-none{background:#eee;color:#999;}
+
+/* ALERTS */
+.alert{padding:8px 12px;border-radius:4px;font-size:12px;margin:8px 0;}
+.alert-info{background:#dbeafe;color:#1e429f;border:1px solid #bfdbfe;}
+.alert-err{background:#fdecea;color:#b71c1c;border:1px solid #fca5a5;}
+.alert-ok{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;}
+
+/* CALC HEADER ROW */
+.calc-top{display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px;padding:12px 16px;border-bottom:1px solid #eaecef;}
+.calc-top-field{display:flex;flex-direction:column;gap:4px;}
+.calc-top-field label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;}
+.fi{padding:6px 9px;border:1px solid #cdd1d6;border-radius:3px;font-size:12px;font-family:inherit;color:#222;background:#fff;width:100%;}
+.fi:focus{outline:none;border-color:#3d8b5c;}
+select.fi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;background-color:#fff;padding-right:22px;}
+.eur-prefix{display:flex;align-items:center;gap:4px;}
+.eur-prefix span{color:#bbb;font-size:13px;}
+
+/* PERIOD TABLE */
+.ptable{width:100%;border-collapse:collapse;font-size:12px;}
+.ptable th{background:#3a4a6b;color:#fff;padding:7px 10px;font-size:11px;font-weight:600;text-align:left;white-space:nowrap;}
+.ptable td{padding:7px 10px;border-bottom:1px solid #eef0f3;vertical-align:middle;}
+.ptable tbody tr{background:#f7f9fb;}
+.ptable tbody tr:hover{background:#f0f3f7;}
+.period-label{font-weight:600;color:#1a1a2e;white-space:nowrap;}
+.fi-num{width:70px;}
+.fi-date{width:130px;}
+.fi-time{width:88px;}
+
+/* TRAVEL ROW */
+.travel-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #eaecef;flex-wrap:wrap;}
+.travel-row label{font-weight:600;font-size:12px;color:#444;}
+
+/* RESULT BAR */
+.result-bar{background:#1e3a5f;color:#fff;border-radius:5px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:14px;}
+.result-total-label{font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+.result-total-val{font-size:28px;font-weight:800;letter-spacing:-.02em;}
+.result-items{display:flex;gap:20px;flex-wrap:wrap;}
+.ri small{display:block;font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.04em;}
+.ri strong{font-size:15px;font-weight:700;}
+
+/* BREAKDOWN TABLE */
+.btable{width:100%;border-collapse:collapse;font-size:12px;}
+.btable th{background:#3a4a6b;color:#fff;padding:7px 10px;font-size:11px;font-weight:600;text-align:left;}
+.btable th.r{text-align:right;}
+.btable td{padding:8px 10px;border-bottom:1px solid #eef0f3;}
+.btable td.r{text-align:right;font-variant-numeric:tabular-nums;}
+.btable tr:hover td{background:#f8fafb;}
+.btable .trow td{font-weight:700;background:#eef7f2;}
+.btable tr:last-child td{border-bottom:none;}
+
+/* TAGS */
+.tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:700;}
+.tg-blue{background:#dbeafe;color:#1e40af;}
+.tg-orange{background:#ffedd5;color:#9a3412;}
+.tg-green{background:#d1fae5;color:#065f46;}
+.tg-gray{background:#f3f4f6;color:#555;border:1px solid #ddd;}
+
+/* ADMIN TABLE */
+.atable{width:100%;border-collapse:collapse;font-size:12px;}
+.atable th{background:#3a4a6b;color:#fff;padding:8px 12px;font-size:11px;font-weight:600;text-align:left;}
+.atable td{padding:8px 12px;border-bottom:1px solid #eef0f3;}
+.atable tr:hover td{background:#f8fafb;}
+.atable tr:last-child td{border-bottom:none;}
+.ai{padding:4px 8px;border:1px solid #cdd1d6;border-radius:3px;font-size:12px;font-family:inherit;background:#fff;}
+
+/* YEAR TOGGLE */
+.year-sel{display:flex;gap:3px;}
+.year-btn{padding:3px 11px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid #d0d5db;background:#fff;color:#777;}
+.year-btn.active{background:#3a4a6b;color:#fff;border-color:#3a4a6b;}
+
+/* SAVED LIST */
+.saved-empty{padding:16px;color:#999;font-size:12px;}
+
+/* UTILS */
+.flex{display:flex;}
+.fb{display:flex;align-items:center;justify-content:space-between;}
+.fc{display:flex;align-items:center;}
+.gap6{gap:6px;}
+.gap8{gap:8px;}
+.gap12{gap:12px;}
+.mt10{margin-top:10px;}
+.mt14{margin-top:14px;}
+.hidden{display:none!important;}
+.mono{font-family:monospace;font-size:11px;}
+
+/* IMPORT */
+.import-zone{border:2px dashed #cdd1d6;border-radius:5px;padding:16px;text-align:center;cursor:pointer;transition:all .15s;background:#fafbfc;}
+.import-zone:hover,.import-zone.drag{border-color:#3d8b5c;background:#f0faf4;}
+.import-zone p{font-size:12px;color:#888;margin-top:6px;}
+.import-zone strong{font-size:13px;color:#444;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:center;justify-content:center;}
+.modal{background:#fff;border-radius:6px;width:700px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.2);}
+.modal-hdr{padding:14px 18px;border-bottom:1px solid #eaecef;display:flex;align-items:center;justify-content:space-between;}
+.modal-hdr h3{font-size:14px;font-weight:700;color:#1a1a2e;}
+.modal-body{padding:16px 18px;overflow-y:auto;flex:1;}
+.modal-foot{padding:12px 18px;border-top:1px solid #eaecef;display:flex;gap:8px;justify-content:flex-end;}
+.btn-close{background:none;border:none;font-size:18px;cursor:pointer;color:#888;line-height:1;}
+
+/* REUSE btn in saved */
+.btn-blue{background:#1e3a5f;color:#fff;}
+.btn-blue:hover{background:#162d4a;}
+
+/* saved detail expand */
+.saved-detail{background:#f7f9fb;border-top:1px solid #eaecef;padding:12px 16px;font-size:12px;}
+
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <h2>Fee Calculation Comparison Tool</h2>
+      <p>TV FFS · Günstigkeitsprinzip · Tariff Calculator</p>
+      <div class="role-btns">
+        <button class="role-btn active" id="roleUserBtn" onclick="selectRole('user')">👤 Calculator</button>
+        <button class="role-btn" id="roleAdminBtn" onclick="selectRole('admin')">⚙️ Admin</button>
+      </div>
+      <div class="frow">
+        <label>Your Name</label>
+        <input type="text" id="loginName" value="Mark Anthony" placeholder="Enter your name">
+      </div>
+      <div class="frow">
+        <label>Email</label>
+        <input type="email" id="loginEmail" value="examplename@gmail.com" placeholder="your@email.com">
+      </div>
+      <div class="frow hidden" id="passRow">
+        <label>Admin Password</label>
+        <input type="password" id="adminPassInput" placeholder="admin123">
+      </div>
+      <div class="login-err hidden" id="loginErrMsg">Incorrect admin password.</div>
+      <button class="btn btn-green btn-full" onclick="doLogin()">Enter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="appScreen" class="hidden">
+
+  <div class="topbar">
+    <div class="topbar-title">Fee Calculation Comparison Tool</div>
+    <div class="user-block">
+      <div style="text-align:right">
+        <div class="user-name" id="tbName">Mark Anthony</div>
+        <div class="user-email" id="tbEmail">examplename@gmail.com</div>
+      </div>
+      <div class="user-avatar" id="tbAvatar">MA</div>
+      <button class="btn btn-gray btn-sm" onclick="doLogout()">← Log out</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+
+    <!-- ADMIN NAV -->
+    <div id="adminBar" class="hidden" style="margin-bottom:14px">
+      <div class="admin-nav">
+        <button class="admin-nav-btn active" id="anbCalc"  onclick="showSection('calc')">🧮 Calculator</button>
+        <button class="admin-nav-btn"         id="anbRates" onclick="showSection('rates')">📋 Weekly Rates</button>
+        <button class="admin-nav-btn"         id="anbOT"   onclick="showSection('ot')">⏱ OT Values</button>
+      </div>
+    </div>
+
+    <!-- ═══ SECTION: CALC ═══ -->
+    <div id="secCalc">
+
+      <div class="tab-pills">
+        <button class="tab-pill active" id="tabCurrent" onclick="switchTab('current')">Current OT Calculation</button>
+        <button class="tab-pill"        id="tabSaved"   onclick="switchTab('saved')">Saved OT Calculations</button>
+      </div>
+
+      <!-- CONFIG CARD -->
+      <div class="card" id="configCard">
+        <div class="card-hdr">
+          Calculation config
+          <span id="modeBadge" class="mode-badge mb-none">—</span>
+        </div>
+        <div class="card-body">
+          <div class="cb-group">
+            <div class="cb-item">
+              <input type="checkbox" id="cb1" onchange="onCbChange()">
+              <label for="cb1">All Prep, Shoot, and Wrap days do not fall on Saturdays, Sundays, or public/bank holidays.</label>
+            </div>
+            <div class="cb-item">
+              <input type="checkbox" id="cb2" onchange="onCbChange()">
+              <label for="cb2">No work days (shifts) with an end time after midnight fall on Saturdays, Sundays, or public/bank holidays.</label>
+            </div>
+            <div class="cb-item">
+              <input type="checkbox" id="cb3" onchange="onCbChange()">
+              <label for="cb3">No night work on any day (no working hours between 10:00 PM and 6:00 AM).</label>
+            </div>
+          </div>
+          <div id="modeHintBox" class="alert alert-info hidden"></div>
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid #eaecef;">
+          <button class="btn btn-green" id="proceedBtn" onclick="proceedToCalc()" disabled>Proceed to Calculate</button>
+        </div>
+      </div>
+
+      <!-- CALC CARD -->
+      <div class="card hidden" id="calcCard">
+        <div class="card-hdr">Fee Calculation Comparison Tool</div>
+
+        <!-- top fields -->
+        <div class="calc-top">
+          <div class="calc-top-field" id="stateWrap">
+            <label>Federal State</label>
+            <select class="fi" id="f_state" style="width:155px" onchange="runCalc()">
+              <option value="">Select state</option>
+            </select>
+          </div>
+          <div class="calc-top-field">
+            <label>Job position</label>
+            <select class="fi" id="f_pos" style="width:175px" onchange="onPosChange()">
+              <option value="">Select job position</option>
+            </select>
+          </div>
+          <div class="calc-top-field">
+            <label>Weekly rate, €/w</label>
+            <div class="eur-prefix"><span>€</span><input type="number" class="fi fi-num" id="f_weekly" oninput="onWeeklyIn()" placeholder="0" style="width:90px"></div>
+          </div>
+          <div class="calc-top-field">
+            <label>Hourly rate €/h</label>
+            <div class="eur-prefix"><span>€</span><input type="number" class="fi fi-num" id="f_hourly" oninput="onHourlyIn()" placeholder="0" style="width:90px"></div>
+          </div>
+        </div>
+
+        <!-- period table -->
+        <div style="overflow-x:auto">
+          <table class="ptable" id="pt">
+            <thead>
+              <tr>
+                <th style="min-width:120px">PRODUCTION PERIOD</th>
+                <th id="th_days">DAYS</th>
+                <th id="th_from">START · FROM</th>
+                <th id="th_to">END · TO</th>
+                <th id="th_ts">WORKING DAY STARTS AT</th>
+                <th id="th_te">WORKING DAY ENDS AT</th>
+                <th id="th_ot">OT, h/day</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="period-label">Prep days</td>
+                <td id="td_prep_days"><input type="number" class="fi fi-num" id="f_prep_days" min="0" oninput="runCalc()" placeholder="0"></td>
+                <td id="td_prep_from"><input type="date" class="fi fi-date" id="f_prep_from" oninput="runCalc()"></td>
+                <td id="td_prep_to"><input type="date" class="fi fi-date" id="f_prep_to" oninput="runCalc()"></td>
+                <td id="td_prep_ts"><input type="time" class="fi fi-time" id="f_prep_ts" value="09:00" oninput="runCalc()"></td>
+                <td id="td_prep_te"><input type="time" class="fi fi-time" id="f_prep_te" value="20:00" oninput="runCalc()"></td>
+                <td id="td_prep_ot"><input type="number" class="fi fi-num" id="f_prep_ot" min="0" max="2" value="0" oninput="runCalc()"></td>
+              </tr>
+              <tr>
+                <td class="period-label">Shooting days</td>
+                <td id="td_shoot_days"><input type="number" class="fi fi-num" id="f_shoot_days" min="0" oninput="runCalc()" placeholder="0"></td>
+                <td id="td_shoot_from"><input type="date" class="fi fi-date" id="f_shoot_from" oninput="runCalc()"></td>
+                <td id="td_shoot_to"><input type="date" class="fi fi-date" id="f_shoot_to" oninput="runCalc()"></td>
+                <td id="td_shoot_ts"><input type="time" class="fi fi-time" id="f_shoot_ts" value="09:00" oninput="runCalc()"></td>
+                <td id="td_shoot_te"><input type="time" class="fi fi-time" id="f_shoot_te" value="20:00" oninput="runCalc()"></td>
+                <td id="td_shoot_ot"><input type="number" class="fi fi-num" id="f_shoot_ot" min="0" max="2" value="0" oninput="runCalc()"></td>
+              </tr>
+              <tr>
+                <td class="period-label">Wrap days</td>
+                <td id="td_wrap_days"><input type="number" class="fi fi-num" id="f_wrap_days" min="0" oninput="runCalc()" placeholder="0"></td>
+                <td id="td_wrap_from"><input type="date" class="fi fi-date" id="f_wrap_from" oninput="runCalc()"></td>
+                <td id="td_wrap_to"><input type="date" class="fi fi-date" id="f_wrap_to" oninput="runCalc()"></td>
+                <td id="td_wrap_ts"><input type="time" class="fi fi-time" id="f_wrap_ts" value="09:00" oninput="runCalc()"></td>
+                <td id="td_wrap_te"><input type="time" class="fi fi-time" id="f_wrap_te" value="20:00" oninput="runCalc()"></td>
+                <td id="td_wrap_ot"><input type="number" class="fi fi-num" id="f_wrap_ot" min="0" max="2" value="0" oninput="runCalc()"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="travel-row">
+          <label>Travel time, h:</label>
+          <input type="number" class="fi" style="width:90px" id="f_travel" min="0" step="0.5" value="0" oninput="runCalc()">
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <button class="btn btn-gray" onclick="clearAllFields()">Clear all</button>
+            <button class="btn btn-green" onclick="runCalc()">Generate working times</button>
+          </div>
+        </div>
+
+        <div id="calcErrBox" class="alert alert-err hidden" style="margin:6px 16px 10px"></div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="resultsCard" class="hidden">
+        <div class="result-bar">
+          <div>
+            <div class="result-total-label">Tariff Total</div>
+            <div class="result-total-val" id="r_grand">€ 0.00</div>
+          </div>
+          <div class="result-items">
+            <div class="ri"><small>Basic Pay</small><strong id="r_basic">€0</strong></div>
+            <div class="ri"><small>OT / Weekend</small><strong id="r_ot">€0</strong></div>
+            <div class="ri"><small>Night Pay</small><strong id="r_night">€0</strong></div>
+            <div class="ri"><small>Travel Pay</small><strong id="r_trav">€0</strong></div>
+            <div class="ri"><small>Total Days</small><strong id="r_days">0</strong></div>
+          </div>
+          <button class="btn btn-gray btn-sm" onclick="saveCalc()">💾 Save</button>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Breakdown</div>
+          <div style="overflow-x:auto">
+            <table class="btable">
+              <thead id="bhead"></thead>
+              <tbody id="bbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVED TAB -->
+      <div id="savedCard" class="hidden">
+        <div class="card">
+          <div class="card-hdr">
+            Saved OT Calculations
+            <button class="btn btn-red btn-sm" onclick="clearAllSaved()">Clear all</button>
+          </div>
+          <div id="savedContent"></div>
+        </div>
+      </div>
+
+    </div><!-- /secCalc -->
+
+    <!-- ═══ SECTION: RATES ═══ -->
+    <div id="secRates" class="hidden">
+      <div class="fb" style="margin-bottom:12px">
+        <div style="font-size:14px;font-weight:700;color:#1a1a2e">Weekly Rates for Job Positions</div>
+        <div class="flex gap8">
+          <div class="year-sel">
+            <button class="year-btn active" id="ryBtn2026" onclick="setRYear(2026)">2026</button>
+            <button class="year-btn"        id="ryBtn2025" onclick="setRYear(2025)">2025</button>
+          </div>
+          <button class="btn btn-green btn-sm" onclick="addRateRow()">+ Add</button>
+          <button class="btn btn-green btn-sm" onclick="saveRates()">Save</button>
+        </div>
+      </div>
+      <div class="alert alert-info">Minimum weekly tariff rates (TV FFS). Hourly = Weekly ÷ 50.</div>
+      <div class="card mt10" style="overflow:hidden">
+        <div class="card-hdr" style="cursor:pointer;user-select:none" onclick="toggleImportRates()">
+          📥 Import from CSV / JSON
+          <span id="importRatesArrow" style="font-size:11px;color:#888">▼ expand</span>
+        </div>
+        <div id="importRatesPanel" class="hidden" style="padding:14px 16px">
+          <div class="import-zone" id="dropRates"
+               ondragover="event.preventDefault();this.classList.add('drag')"
+               ondragleave="this.classList.remove('drag')"
+               ondrop="dropFile(event,'rates')"
+               onclick="document.getElementById('fileImportRates').click()">
+            <strong>Drop CSV or JSON file here</strong>
+            <p>CSV: columns <code>position,rate</code> &nbsp;|&nbsp; JSON: <code>[{"p":"...","r":0},…]</code></p>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+            <button class="btn btn-gray btn-sm" onclick="document.getElementById('fileImportRates').click()">Browse file…</button>
+            <button class="btn btn-gray btn-sm" onclick="exportRates()">⬆ Export current as CSV</button>
+          </div>
+          <div id="importRatesMsg" class="alert hidden" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card mt10">
+        <table class="atable">
+          <thead><tr><th>Position</th><th>Weekly Rate (€/week)</th><th>Hourly Rate (€/h)</th><th></th></tr></thead>
+          <tbody id="ratesBody"></tbody>
+        </table>
+      </div>
+      <div id="rSavedMsg" class="alert alert-ok hidden mt10">✓ Rates saved.</div>
+    </div>
+
+    <!-- ═══ SECTION: OT ═══ -->
+    <div id="secOT" class="hidden">
+      <div class="fb" style="margin-bottom:12px">
+        <div style="font-size:14px;font-weight:700;color:#1a1a2e">Overtime Values</div>
+        <div class="flex gap8">
+          <div class="year-sel">
+            <button class="year-btn active" id="oyBtn2026" onclick="setOYear(2026)">2026</button>
+            <button class="year-btn"        id="oyBtn2025" onclick="setOYear(2025)">2025</button>
+          </div>
+          <button class="btn btn-green btn-sm" onclick="saveOT()">Save</button>
+        </div>
+      </div>
+      <div class="alert alert-info">Surcharges applied on top of hourly base rate. 0.25 = +25%.</div>
+      <div class="card mt10" style="overflow:hidden">
+        <div class="card-hdr" style="cursor:pointer;user-select:none" onclick="toggleImportOT()">
+          📥 Import from CSV / JSON
+          <span id="importOTArrow" style="font-size:11px;color:#888">▼ expand</span>
+        </div>
+        <div id="importOTPanel" class="hidden" style="padding:14px 16px">
+          <div class="import-zone" id="dropOT"
+               ondragover="event.preventDefault();this.classList.add('drag')"
+               ondragleave="this.classList.remove('drag')"
+               ondrop="dropFile(event,'ot')"
+               onclick="document.getElementById('fileImportOT').click()">
+            <strong>Drop CSV or JSON file here</strong>
+            <p>CSV: columns <code>type,label,description,surcharge</code> &nbsp;|&nbsp; JSON: <code>[{"t":"ot1","lbl":"OT 1","desc":"…","v":0.25},…]</code></p>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+            <button class="btn btn-gray btn-sm" onclick="document.getElementById('fileImportOT').click()">Browse file…</button>
+            <button class="btn btn-gray btn-sm" onclick="exportOT()">⬆ Export current as CSV</button>
+          </div>
+          <div id="importOTMsg" class="alert hidden" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card mt10">
+        <table class="atable">
+          <thead><tr><th>Type</th><th>Description</th><th>Surcharge</th><th>%</th></tr></thead>
+          <tbody id="otBody"></tbody>
+        </table>
+      </div>
+      <div id="otSavedMsg" class="alert alert-ok hidden mt10">✓ OT values saved.</div>
+    </div>
+
+  </div><!-- /page-wrap -->
+</div><!-- /appScreen -->
+
+<script>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   DATA & STORAGE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const ADMIN_PASS = 'admin123';
+
+const DEF_R26 = [
+  {p:'1st AD',r:1632},{p:'2nd AD',r:991},{p:'3rd AD',r:991},
+  {p:'Producer',r:2104},{p:'Executive Producer',r:2777},
+  {p:"HoD's Assistants",r:1547},{p:'Assistant Producer',r:1547},
+  {p:'Production Manager',r:1632},{p:'Set Production Manager',r:1219},
+  {p:'Production Coordinator',r:1219},{p:'Location Manager',r:1219},
+  {p:'Runner | Driver',r:941},{p:'DoP',r:3311},
+  {p:'Focus Puller',r:1882},{p:'DIT',r:1621},
+  {p:'Data Wrangler',r:1219},{p:'Digital VTR Operator',r:1219},
+  {p:'Clapper Loader',r:1219},{p:'Gaffer',r:1831},
+  {p:'Best Boy Light',r:1389},{p:'Electricians',r:1389},
+  {p:'Genny Operator',r:1389},{p:'Helping Hand',r:991},
+  {p:'Key Grip',r:1719},{p:'Crane Grip',r:1719},
+  {p:'Super-Techno-Crew',r:1719},{p:'Operator | Steadicam',r:1882},
+  {p:'Best Boy Grip',r:1118},{p:'Editor (all)',r:1781},
+  {p:'Edit Assistant',r:1118},{p:'Art Department',r:2003},
+  {p:'Art Director',r:2003},{p:'Art Director Assistant',r:1393},
+  {p:'Props Master',r:1507},{p:'Props Master Assistant',r:991},
+  {p:'Location Scout',r:1219},{p:'Stylist',r:1781},
+  {p:'Assistant Stylist',r:1317},{p:'Wardrobe',r:1286},
+  {p:'Hair & Make Up',r:1557},{p:'Hair & Make-Up Assistant',r:1557},
+  {p:'Manicure | Pedicure',r:1557},{p:'Sound Engineer',r:1815},
+  {p:'Boom',r:991}
+];
+const DEF_R25 = DEF_R26.map(x=>({p:x.p, r:Math.round(x.r/1.025)}));
+
+const DEF_O26 = [
+  {t:'ot1',    lbl:'OT 1',           desc:'1st overtime hour above standard shift',    v:0.25},
+  {t:'ot2',    lbl:'OT 2',           desc:'2nd overtime hour above standard shift',    v:0.50},
+  {t:'saturday',lbl:'Saturday',      desc:'Work on Saturdays',                         v:0.25},
+  {t:'sunday', lbl:'Sunday',         desc:'Work on Sundays',                           v:0.75},
+  {t:'holiday',lbl:'Public Holiday', desc:'Work on public/bank holidays',              v:1.00},
+  {t:'night',  lbl:'Night Shift',    desc:'Hours between 22:00–06:00',                v:0.25}
+];
+const DEF_O25 = DEF_O26.map(x=>({...x}));
+
+function lsGet(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):JSON.parse(JSON.stringify(d));}catch(e){return JSON.parse(JSON.stringify(d));}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+let R26 = lsGet('r26', DEF_R26);
+let R25 = lsGet('r25', DEF_R25);
+let O26 = lsGet('o26', DEF_O26);
+let O25 = lsGet('o25', DEF_O25);
+let SAVED = lsGet('saved', []);
+
+const HOLIDAYS = {
+  'Bavaria':['2026-01-01','2026-01-06','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-06-04','2026-08-15','2026-10-03','2026-11-01','2026-12-25','2026-12-26'],
+  'Baden-Württemberg':['2026-01-01','2026-01-06','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-06-04','2026-10-03','2026-11-01','2026-12-25','2026-12-26'],
+  'Berlin':['2026-01-01','2026-03-08','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-10-03','2026-12-25','2026-12-26'],
+  'Brandenburg':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26'],
+  'Bremen':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26'],
+  'Hamburg':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26'],
+  'Hessen':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-06-04','2026-10-03','2026-12-25','2026-12-26'],
+  'Mecklenburg-Vorpommern':['2026-01-01','2026-03-08','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26'],
+  'Lower Saxony':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26'],
+  'North Rhine-Westphalia':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-06-04','2026-10-03','2026-11-01','2026-12-25','2026-12-26'],
+  'Rhineland-Palatinate':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-06-04','2026-10-03','2026-11-01','2026-12-25','2026-12-26'],
+  'Saarland':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-06-04','2026-10-03','2026-11-01','2026-12-25','2026-12-26'],
+  'Saxony':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-06-04','2026-10-03','2026-10-31','2026-11-18','2026-12-25','2026-12-26'],
+  'Saxony-Anhalt':['2026-01-01','2026-01-06','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26'],
+  'Thuringia':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-06-04','2026-10-03','2026-10-31','2026-12-25','2026-12-26'],
+  'Schleswig-Holstein':['2026-01-01','2026-04-03','2026-04-05','2026-04-06','2026-05-01','2026-05-14','2026-05-24','2026-05-25','2026-10-03','2026-10-31','2026-12-25','2026-12-26']
+};
+const STATES = Object.keys(HOLIDAYS);
+const DNAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   STATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let role = 'user';
+let mode = null; // 'simple'|'extended'|'advanced'
+let rYear = 2026;
+let oYear = 2026;
+let _lastResult = null;
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   HELPERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function $(id){ return document.getElementById(id); }
+function gv(id){ const e=$(id); return e ? e.value : ''; }
+function sv(id,v){ const e=$(id); if(e) e.value=v; }
+function show(id){ $(id).classList.remove('hidden'); }
+function hide(id){ $(id).classList.add('hidden'); }
+function isHidden(id){ return $(id).classList.contains('hidden'); }
+
+function eur(v){ return '€\u202f'+Number(v).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function eurR(v){ return '€\u202f'+Math.round(v).toLocaleString('de-DE'); }
+
+function dateRange(from, to){
+  const res=[];
+  if(!from||!to) return res;
+  let d=new Date(from+'T00:00:00'), e=new Date(to+'T00:00:00');
+  if(d>e) return res;
+  while(d<=e){ res.push(d.toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
+  return res;
+}
+
+function getDayType(dateStr, state){
+  const hols = HOLIDAYS[state]||[];
+  if(hols.includes(dateStr)) return 'holiday';
+  const dow = new Date(dateStr+'T00:00:00').getDay();
+  if(dow===0) return 'sunday';
+  if(dow===6) return 'saturday';
+  return 'regular';
+}
+
+function nightHrs(startM, endM){
+  // night: 22:00(1320)–06:00 next day(1800 in overflow space)
+  let n=0;
+  const oS=Math.max(startM,1320), oE=Math.min(endM,1800);
+  if(oE>oS) n+=oE-oS;
+  const eS=Math.max(startM,0), eE=Math.min(endM,360);
+  if(eE>eS) n+=eE-eS;
+  return n/60;
+}
+
+function getOTMap(){
+  const m={ot1:0.25,ot2:0.5,saturday:0.25,sunday:0.75,holiday:1.0,night:0.25};
+  O26.forEach(o=>{ m[o.t]=o.v; });
+  return m;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   LOGIN / LOGOUT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function selectRole(r){
+  role=r;
+  $('roleUserBtn').classList.toggle('active', r==='user');
+  $('roleAdminBtn').classList.toggle('active', r==='admin');
+  r==='admin' ? show('passRow') : hide('passRow');
+  hide('loginErrMsg');
+}
+
+function doLogin(){
+  if(role==='admin' && $('adminPassInput').value !== ADMIN_PASS){
+    show('loginErrMsg'); return;
+  }
+  const name  = $('loginName').value.trim()  || 'User';
+  const email = $('loginEmail').value.trim() || '';
+  $('tbName').textContent  = name;
+  $('tbEmail').textContent = email;
+  $('tbAvatar').textContent= name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  hide('loginScreen');
+  show('appScreen');
+  if(role==='admin') show('adminBar');
+  else hide('adminBar');
+  populateSelects();
+}
+
+function doLogout(){
+  hide('appScreen');
+  show('loginScreen');
+  $('adminPassInput').value='';
+  hide('loginErrMsg');
+  mode=null;
+  hide('calcCard');
+  hide('resultsCard');
+  $('cb1').checked=$('cb2').checked=$('cb3').checked=false;
+  resetModeBadge();
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SECTION NAV (admin)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function showSection(sec){
+  ['Calc','Rates','OT'].forEach(s=>{
+    $('sec'+s).classList.toggle('hidden', s.toLowerCase()!==sec);
+    $('anb'+s).classList.toggle('active', s.toLowerCase()===sec);
+  });
+  if(sec==='rates') renderRates();
+  if(sec==='ot')    renderOT();
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   TABS: Current / Saved
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function switchTab(tab){
+  $('tabCurrent').classList.toggle('active', tab==='current');
+  $('tabSaved').classList.toggle('active',   tab==='saved');
+
+  // current tab shows config + calc + results; saved shows savedCard
+  const isCurrent = tab==='current';
+  $('configCard').style.display  = isCurrent ? '' : 'none';
+  $('calcCard').style.display    = isCurrent ? '' : 'none';
+  $('resultsCard').style.display = isCurrent ? '' : 'none';
+  if(!isCurrent){ renderSaved(); show('savedCard'); }
+  else hide('savedCard');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CHECKBOX → MODE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function resetModeBadge(){
+  const b=$('modeBadge');
+  b.className='mode-badge mb-none'; b.textContent='—';
+  hide('modeHintBox');
+  $('proceedBtn').disabled=true;
+}
+
+function onCbChange(){
+  const c1=$('cb1').checked, c2=$('cb2').checked, c3=$('cb3').checked;
+  const badge=$('modeBadge');
+  const hint=$('modeHintBox');
+  const btn=$('proceedBtn');
+
+  // Mode rules from User Guide:
+  // All 3 checked           → Simple
+  // cb1 unchecked, cb2&3 ✓ → Extended
+  // cb2 or cb3 unchecked    → Advanced
+  // Only cb1 unchecked counts for extended; if cb2 or cb3 also unchecked → Advanced
+
+  if(c1&&c2&&c3){
+    mode='simple';
+    badge.className='mode-badge mb-simple'; badge.textContent='Simple Mode';
+    hint.className='alert alert-info';
+    hint.textContent='Simple mode: enter number of days and optional OT hours. No calendar or shift times needed.';
+    show('modeHintBox'); btn.disabled=false;
+  } else if(!c1&&c2&&c3){
+    mode='extended';
+    badge.className='mode-badge mb-extended'; badge.textContent='Extended Mode';
+    hint.className='alert alert-info';
+    hint.textContent='Extended mode: enter start/end dates. Saturdays, Sundays and public holidays in the chosen federal state are detected automatically.';
+    show('modeHintBox'); btn.disabled=false;
+  } else if(!c2||!c3){
+    mode='advanced';
+    badge.className='mode-badge mb-advanced'; badge.textContent='Advanced Mode';
+    hint.className='alert alert-info';
+    hint.textContent='Advanced mode: enter dates and shift start/end times. Night hours (22:00–06:00) and post-midnight weekends/holidays are calculated automatically.';
+    show('modeHintBox'); btn.disabled=false;
+  } else {
+    mode=null;
+    badge.className='mode-badge mb-none'; badge.textContent='—';
+    hide('modeHintBox'); btn.disabled=true;
+  }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PROCEED → apply columns
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function proceedToCalc(){
+  if(!mode) return;
+  applyMode(mode);
+  show('calcCard');
+  hide('resultsCard');
+  $('calcCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// Column cell IDs per period
+const PERIODS = ['prep','shoot','wrap'];
+const COL_CELLS = {
+  days:  PERIODS.map(p=>'td_'+p+'_days'),
+  from:  PERIODS.map(p=>'td_'+p+'_from'),
+  to:    PERIODS.map(p=>'td_'+p+'_to'),
+  ts:    PERIODS.map(p=>'td_'+p+'_ts'),
+  te:    PERIODS.map(p=>'td_'+p+'_te'),
+  ot:    PERIODS.map(p=>'td_'+p+'_ot'),
+};
+
+function applyMode(m){
+  const simple   = m==='simple';
+  const extended = m==='extended';
+  const advanced = m==='advanced';
+
+  // header cells
+  setTH('th_days', simple);
+  setTH('th_from', !simple);
+  setTH('th_to',   !simple);
+  setTH('th_ts',   advanced);
+  setTH('th_te',   advanced);
+  setTH('th_ot',   simple||extended);
+
+  // body cells
+  COL_CELLS.days.forEach(id=>setCellVis(id, simple));
+  COL_CELLS.from.forEach(id=>setCellVis(id, !simple));
+  COL_CELLS.to.forEach(id=>setCellVis(id, !simple));
+  COL_CELLS.ts.forEach(id=>setCellVis(id, advanced));
+  COL_CELLS.te.forEach(id=>setCellVis(id, advanced));
+  COL_CELLS.ot.forEach(id=>setCellVis(id, simple||extended));
+
+  // state selector
+  $('stateWrap').style.display = simple ? 'none' : '';
+}
+
+function setTH(id, vis){ const e=$(id); if(e) e.style.display = vis?'':'none'; }
+function setCellVis(id, vis){ const e=$(id); if(e) e.style.display = vis?'':'none'; }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   POSITION / RATE BINDING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function onPosChange(){
+  const pos=gv('f_pos');
+  const found=R26.find(r=>r.p===pos);
+  if(found){ sv('f_weekly',found.r); sv('f_hourly',(found.r/50).toFixed(4)); }
+  runCalc();
+}
+function onWeeklyIn(){
+  const w=parseFloat(gv('f_weekly'));
+  if(!isNaN(w)&&w>0) sv('f_hourly',(w/50).toFixed(4));
+  runCalc();
+}
+function onHourlyIn(){
+  const h=parseFloat(gv('f_hourly'));
+  if(!isNaN(h)&&h>0) sv('f_weekly',(h*50).toFixed(2));
+  runCalc();
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CALCULATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function runCalc(){
+  hide('calcErrBox');
+  hide('resultsCard');
+  if(!mode) return;
+
+  const hRate  = parseFloat(gv('f_hourly'))||0;
+  const travel = parseFloat(gv('f_travel'))||0;
+  const state  = gv('f_state');
+  if(!hRate) return;
+
+  try{
+    let res;
+    if(mode==='simple')   res=calcSimple(hRate,travel);
+    if(mode==='extended') res=calcExtended(hRate,travel,state);
+    if(mode==='advanced') res=calcAdvanced(hRate,travel,state);
+    if(res) renderResults(res);
+  }catch(e){
+    const box=$('calcErrBox');
+    box.textContent=e.message||String(e);
+    show('calcErrBox');
+  }
+}
+
+/* ── SIMPLE ── */
+function calcSimple(hRate,travel){
+  const prep  = parseInt(gv('f_prep_days'))||0;
+  const shoot = parseInt(gv('f_shoot_days'))||0;
+  const wrap  = parseInt(gv('f_wrap_days'))||0;
+  if(!prep&&!shoot&&!wrap) return null;
+
+  const otP=parseFloat(gv('f_prep_ot'))||0;
+  const otS=parseFloat(gv('f_shoot_ot'))||0;
+  const otW=parseFloat(gv('f_wrap_ot'))||0;
+  [otP,otS,otW].forEach(o=>{ if(o<0||o>2) throw new Error('OT h/day must be 0, 1 or 2.'); });
+
+  const om=getOTMap();
+  const H=10;
+
+  function period(days,ot,label){
+    if(!days) return null;
+    const basic=days*H*hRate;
+    let otPay=0;
+    if(ot>=1) otPay+=days*hRate*(1+om.ot1);
+    if(ot>=2) otPay+=days*hRate*(1+om.ot2);
+    return {label,days,ot,basic,otPay,night:0,total:basic+otPay};
+  }
+  const rows=[period(prep,otP,'Prep days'),period(shoot,otS,'Shooting days'),period(wrap,otW,'Wrap days')].filter(Boolean);
+  const tPay=travel*hRate;
+  const totalBasic=rows.reduce((s,r)=>s+r.basic,0);
+  const totalOT=rows.reduce((s,r)=>s+r.otPay,0);
+  return {mode:'simple',grand:totalBasic+totalOT+tPay,totalBasic,totalOT,nightPay:0,tPay,days:prep+shoot+wrap,rows};
+}
+
+/* ── EXTENDED ── */
+function calcExtended(hRate,travel,state){
+  if(!state) throw new Error('Please select a Federal State.');
+  const perDef=[
+    {label:'Prep',   from:gv('f_prep_from'),  to:gv('f_prep_to'),  ot:parseFloat(gv('f_prep_ot'))||0},
+    {label:'Shoot',  from:gv('f_shoot_from'), to:gv('f_shoot_to'), ot:parseFloat(gv('f_shoot_ot'))||0},
+    {label:'Wrap',   from:gv('f_wrap_from'),  to:gv('f_wrap_to'),  ot:parseFloat(gv('f_wrap_ot'))||0},
+  ].filter(p=>p.from&&p.to);
+  if(!perDef.length) throw new Error('Enter at least one date range.');
+
+  // overlap check
+  const sets=perDef.map(p=>new Set(dateRange(p.from,p.to)));
+  for(let i=0;i<sets.length;i++) for(let j=i+1;j<sets.length;j++)
+    for(const d of sets[i]) if(sets[j].has(d)) throw new Error('Period date ranges overlap.');
+
+  const om=getOTMap();
+  const H=10;
+  const rows=[];
+  let totalBasic=0,totalOT=0;
+
+  perDef.forEach(p=>{
+    if(p.ot<0||p.ot>2) throw new Error('OT h/day must be 0, 1 or 2.');
+    dateRange(p.from,p.to).forEach(dateStr=>{
+      const type=getDayType(dateStr,state);
+      const dname=DNAMES[new Date(dateStr+'T00:00:00').getDay()];
+      let sur=0;
+      if(type==='saturday') sur=om.saturday;
+      else if(type==='sunday') sur=om.sunday;
+      else if(type==='holiday') sur=om.holiday;
+      const basic=H*hRate*(1+sur);
+      let otPay=0;
+      if(p.ot>=1) otPay+=hRate*(1+om.ot1);
+      if(p.ot>=2) otPay+=hRate*(1+om.ot2);
+      totalBasic+=basic; totalOT+=otPay;
+      rows.push({dateStr,dname,label:p.label,type,ot:p.ot,basic,otPay,night:0,total:basic+otPay});
+    });
+  });
+
+  const tPay=travel*hRate;
+  return {mode:'extended',grand:totalBasic+totalOT+tPay,totalBasic,totalOT,nightPay:0,tPay,days:rows.length,rows};
+}
+
+/* ── ADVANCED ── */
+function calcAdvanced(hRate,travel,state){
+  if(!state) throw new Error('Please select a Federal State.');
+  const perDef=[
+    {label:'Prep',  from:gv('f_prep_from'),  to:gv('f_prep_to'),  ts:gv('f_prep_ts')||'09:00',  te:gv('f_prep_te')||'20:00'},
+    {label:'Shoot', from:gv('f_shoot_from'), to:gv('f_shoot_to'), ts:gv('f_shoot_ts')||'09:00', te:gv('f_shoot_te')||'20:00'},
+    {label:'Wrap',  from:gv('f_wrap_from'),  to:gv('f_wrap_to'),  ts:gv('f_wrap_ts')||'09:00',  te:gv('f_wrap_te')||'20:00'},
+  ].filter(p=>p.from&&p.to);
+  if(!perDef.length) throw new Error('Enter at least one date range.');
+
+  const sets=perDef.map(p=>new Set(dateRange(p.from,p.to)));
+  for(let i=0;i<sets.length;i++) for(let j=i+1;j<sets.length;j++)
+    for(const d of sets[i]) if(sets[j].has(d)) throw new Error('Period date ranges overlap.');
+
+  const om=getOTMap();
+  const rows=[];
+  let totalBasic=0,totalNight=0;
+
+  perDef.forEach(p=>{
+    const [sh,sm]=p.ts.split(':').map(Number);
+    let [eh,em]=p.te.split(':').map(Number);
+    let startM=sh*60+sm, endM=eh*60+em;
+    if(endM<=startM) endM+=1440;
+    const paidH=(endM-startM-60)/60;
+    if(paidH<10||paidH>12) throw new Error('Paid working hours must be 10–12h (start–end minus 1h break). Got '+paidH.toFixed(1)+'h.');
+
+    const nH=nightHrs(startM,endM);
+    const rH=paidH-nH;
+
+    dateRange(p.from,p.to).forEach(dateStr=>{
+      const type=getDayType(dateStr,state);
+      const dname=DNAMES[new Date(dateStr+'T00:00:00').getDay()];
+      let sur=0;
+      if(type==='saturday') sur=om.saturday;
+      else if(type==='sunday') sur=om.sunday;
+      else if(type==='holiday') sur=om.holiday;
+      const basic=(rH+nH)*hRate*(1+sur);
+      const night=nH*hRate*om.night;
+      totalBasic+=basic; totalNight+=night;
+      rows.push({dateStr,dname,label:p.label,type,ot:0,basic,otPay:0,night,total:basic+night,rH,nH});
+    });
+  });
+
+  const tPay=travel*hRate;
+  return {mode:'advanced',grand:totalBasic+totalNight+tPay,totalBasic,totalOT:0,nightPay:totalNight,tPay,days:rows.length,rows};
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   RENDER RESULTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const TYPE_TAG   = {regular:'tg-blue',saturday:'tg-orange',sunday:'tg-orange',holiday:'tg-green'};
+const TYPE_LABEL = {regular:'Weekday',saturday:'Saturday',sunday:'Sunday',holiday:'Public Holiday'};
+
+function renderResults(res){
+  $('r_grand').textContent = eur(res.grand);
+  $('r_basic').textContent = eurR(res.totalBasic);
+  $('r_ot').textContent    = eurR(res.totalOT);
+  $('r_night').textContent = eurR(res.nightPay);
+  $('r_trav').textContent  = eurR(res.tPay);
+  $('r_days').textContent  = res.days;
+
+  const thead=$('bhead'), tbody=$('bbody');
+
+  if(res.mode==='simple'){
+    thead.innerHTML='<tr><th>Period</th><th>Days</th><th>OT h/day</th><th class="r">Regular Pay</th><th class="r">OT Pay</th><th class="r">Total</th></tr>';
+    tbody.innerHTML='';
+    res.rows.forEach(r=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td><span class="tag tg-blue">${r.label}</span></td><td>${r.days}</td><td>${r.ot}</td><td class="r">${eur(r.basic)}</td><td class="r">${eur(r.otPay)}</td><td class="r"><strong>${eur(r.total)}</strong></td>`;
+      tbody.appendChild(tr);
+    });
+  } else if(res.mode==='extended'){
+    thead.innerHTML='<tr><th>Date</th><th>Day</th><th>Period</th><th>Type</th><th class="r">OT h</th><th class="r">Daily Pay</th><th class="r">OT Pay</th><th class="r">Total</th></tr>';
+    tbody.innerHTML='';
+    res.rows.forEach(r=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td class="mono">${r.dateStr}</td><td>${r.dname}</td><td><span class="tag tg-gray">${r.label}</span></td><td><span class="tag ${TYPE_TAG[r.type]}">${TYPE_LABEL[r.type]}</span></td><td class="r">${r.ot}</td><td class="r">${eur(r.basic)}</td><td class="r">${eur(r.otPay)}</td><td class="r"><strong>${eur(r.total)}</strong></td>`;
+      tbody.appendChild(tr);
+    });
+  } else {
+    thead.innerHTML='<tr><th>Date</th><th>Day</th><th>Period</th><th>Type</th><th class="r">Reg. Hours</th><th class="r">Night Hours</th><th class="r">Day Total</th></tr>';
+    tbody.innerHTML='';
+    res.rows.forEach(r=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td class="mono">${r.dateStr}</td><td>${r.dname}</td><td><span class="tag tg-gray">${r.label}</span></td><td><span class="tag ${TYPE_TAG[r.type]}">${TYPE_LABEL[r.type]}</span></td><td class="r">${(r.rH||0).toFixed(2)}h</td><td class="r">${(r.nH||0).toFixed(2)}h</td><td class="r"><strong>${eur(r.total)}</strong></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // total row
+  const cols=thead.querySelector('tr').cells.length;
+  const tr=document.createElement('tr');
+  tr.className='trow';
+  tr.innerHTML=`<td colspan="${cols-1}"><strong>TARIFF TOTAL</strong></td><td class="r"><strong>${eur(res.grand)}</strong></td>`;
+  tbody.appendChild(tr);
+
+  show('resultsCard');
+  _lastResult = res;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SAVE / LOAD
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function saveCalc(){
+  const pos=gv('f_pos')||'Custom';
+  const total=$('r_grand').textContent;
+  const snapshot={
+    cb1:$('cb1').checked, cb2:$('cb2').checked, cb3:$('cb3').checked,
+    state:gv('f_state'), pos:gv('f_pos'), weekly:gv('f_weekly'), hourly:gv('f_hourly'), travel:gv('f_travel'),
+    prep_days:gv('f_prep_days'), prep_from:gv('f_prep_from'), prep_to:gv('f_prep_to'),
+    prep_ts:gv('f_prep_ts'), prep_te:gv('f_prep_te'), prep_ot:gv('f_prep_ot'),
+    shoot_days:gv('f_shoot_days'), shoot_from:gv('f_shoot_from'), shoot_to:gv('f_shoot_to'),
+    shoot_ts:gv('f_shoot_ts'), shoot_te:gv('f_shoot_te'), shoot_ot:gv('f_shoot_ot'),
+    wrap_days:gv('f_wrap_days'), wrap_from:gv('f_wrap_from'), wrap_to:gv('f_wrap_to'),
+    wrap_ts:gv('f_wrap_ts'), wrap_te:gv('f_wrap_te'), wrap_ot:gv('f_wrap_ot')
+  };
+  SAVED.unshift({id:Date.now(), pos, mode, total, days:$('r_days').textContent, ts:new Date().toLocaleString('de-DE'), snapshot, breakdown:_lastResult});
+  lsSet('saved',SAVED);
+  const b=$('r_grand').closest('.result-bar');
+  const orig=b.style.background;
+  b.style.background='#1e5f3a';
+  setTimeout(()=>b.style.background=orig,600);
+}
+
+function renderSaved(){
+  const el=$('savedContent');
+  if(!SAVED.length){ el.innerHTML='<div class="saved-empty">No saved calculations yet.</div>'; return; }
+  let html='<table class="btable"><thead><tr><th>Position</th><th>Mode</th><th class="r">Total</th><th>Saved at</th><th style="min-width:130px"></th></tr></thead><tbody>';
+  SAVED.forEach((c,i)=>{
+    html+=`<tr>
+      <td><strong>${escH(c.pos)}</strong></td>
+      <td><span class="tag ${c.mode==='simple'?'tg-blue':c.mode==='extended'?'tg-gray':'tg-orange'}">${c.mode}</span></td>
+      <td class="r"><strong>${c.total}</strong></td>
+      <td style="font-size:11px;color:#888">${c.ts}</td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-blue btn-sm" onclick="viewSaved(${i})">View</button>
+        <button class="btn btn-green btn-sm" onclick="reuseSaved(${i})">↩ Reuse</button>
+        <button class="btn btn-red btn-sm" onclick="deleteSaved(${i})">✕</button>
+      </td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  el.innerHTML=html;
+}
+function deleteSaved(i){ SAVED.splice(i,1); lsSet('saved',SAVED); renderSaved(); }
+function clearAllSaved(){ if(confirm('Clear all saved calculations?')){ SAVED=[]; lsSet('saved',SAVED); renderSaved(); } }
+
+let _viewingIdx=null;
+function viewSaved(i){
+  _viewingIdx=i;
+  const c=SAVED[i];
+  $('modalTitle').textContent=`${c.pos} — ${c.mode} (${c.ts})`;
+  let html=`<div class="result-bar" style="margin-bottom:12px">
+    <div><div class="result-total-label">Tariff Total</div><div class="result-total-val">${c.total}</div></div>
+    <div class="result-items">
+      <div class="ri"><small>Mode</small><strong>${c.mode}</strong></div>
+      <div class="ri"><small>Position</small><strong>${escH(c.pos)}</strong></div>
+      <div class="ri"><small>Days</small><strong>${c.days||'—'}</strong></div>
+    </div></div>`;
+  if(c.breakdown && c.breakdown.rows && c.breakdown.rows.length){
+    const r0=c.breakdown.rows[0];
+    if(c.mode==='simple'){
+      html+='<table class="btable"><thead><tr><th>Period</th><th>Days</th><th>OT h</th><th class="r">Regular Pay</th><th class="r">OT Pay</th><th class="r">Total</th></tr></thead><tbody>';
+      c.breakdown.rows.forEach(r=>{ html+=`<tr><td>${escH(r.label)}</td><td>${r.days}</td><td>${r.ot}</td><td class="r">${eur(r.basic)}</td><td class="r">${eur(r.otPay)}</td><td class="r"><strong>${eur(r.total)}</strong></td></tr>`; });
+    } else {
+      html+='<table class="btable"><thead><tr><th>Date</th><th>Day</th><th>Period</th><th>Type</th><th class="r">Total</th></tr></thead><tbody>';
+      c.breakdown.rows.forEach(r=>{ html+=`<tr><td class="mono">${r.dateStr||''}</td><td>${r.dname||''}</td><td>${escH(r.label)}</td><td><span class="tag ${TYPE_TAG[r.type]||'tg-gray'}">${TYPE_LABEL[r.type]||r.type}</span></td><td class="r"><strong>${eur(r.total)}</strong></td></tr>`; });
+    }
+    html+='</tbody></table>';
+  } else {
+    html+='<p style="color:#888;font-size:12px">No detailed breakdown stored.</p>';
+  }
+  $('modalBody').innerHTML=html;
+  show('savedModal');
+}
+function closeModal(){ hide('savedModal'); _viewingIdx=null; }
+function reuseCalc(){ if(_viewingIdx!==null){ reuseSaved(_viewingIdx); closeModal(); } }
+
+function reuseSaved(i){
+  const c=SAVED[i];
+  if(!c.snapshot) { alert('This saved calculation has no snapshot data to restore (older save). Please recalculate manually.'); return; }
+  const s=c.snapshot;
+
+  // switch to calc tab
+  switchTab('current');
+
+  // restore checkboxes
+  $('cb1').checked=s.cb1; $('cb2').checked=s.cb2; $('cb3').checked=s.cb3;
+  onCbChange();
+
+  // proceed
+  if(mode){ applyMode(mode); show('calcCard'); }
+
+  // restore fields
+  sv('f_state',   s.state||'');
+  sv('f_pos',     s.pos||'');
+  sv('f_weekly',  s.weekly||'');
+  sv('f_hourly',  s.hourly||'');
+  sv('f_travel',  s.travel||0);
+  sv('f_prep_days',  s.prep_days||'');
+  sv('f_prep_from',  s.prep_from||'');
+  sv('f_prep_to',    s.prep_to||'');
+  sv('f_prep_ts',    s.prep_ts||'09:00');
+  sv('f_prep_te',    s.prep_te||'20:00');
+  sv('f_prep_ot',    s.prep_ot||0);
+  sv('f_shoot_days', s.shoot_days||'');
+  sv('f_shoot_from', s.shoot_from||'');
+  sv('f_shoot_to',   s.shoot_to||'');
+  sv('f_shoot_ts',   s.shoot_ts||'09:00');
+  sv('f_shoot_te',   s.shoot_te||'20:00');
+  sv('f_shoot_ot',   s.shoot_ot||0);
+  sv('f_wrap_days',  s.wrap_days||'');
+  sv('f_wrap_from',  s.wrap_from||'');
+  sv('f_wrap_to',    s.wrap_to||'');
+  sv('f_wrap_ts',    s.wrap_ts||'09:00');
+  sv('f_wrap_te',    s.wrap_te||'20:00');
+  sv('f_wrap_ot',    s.wrap_ot||0);
+  runCalc();
+  $('calcCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ADMIN: RATES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function setRYear(y){
+  rYear=y;
+  $('ryBtn2026').classList.toggle('active',y===2026);
+  $('ryBtn2025').classList.toggle('active',y===2025);
+  renderRates();
+}
+function getRArr(){ return rYear===2026?R26:R25; }
+function renderRates(){
+  const data=getRArr();
+  $('ratesBody').innerHTML=data.map((r,i)=>`
+    <tr>
+      <td><input class="ai" style="width:200px" value="${escH(r.p)}" oninput="getRArr()[${i}].p=this.value"></td>
+      <td><input class="ai" type="number" style="width:90px;text-align:right" value="${r.r}" oninput="getRArr()[${i}].r=parseFloat(this.value)||0;$('ratesBody').rows[${i}].cells[2].textContent=(parseFloat(this.value)/50).toFixed(2)"></td>
+      <td style="color:#888">${(r.r/50).toFixed(2)}</td>
+      <td><button class="btn btn-red btn-sm" onclick="delRate(${i})">✕</button></td>
+    </tr>`).join('');
+}
+function addRateRow(){ getRArr().push({p:'New Position',r:0}); renderRates(); }
+function delRate(i){ getRArr().splice(i,1); renderRates(); }
+function saveRates(){
+  lsSet('r26',R26); lsSet('r25',R25);
+  populateSelects();
+  flash('rSavedMsg');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ADMIN: OT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function setOYear(y){
+  oYear=y;
+  $('oyBtn2026').classList.toggle('active',y===2026);
+  $('oyBtn2025').classList.toggle('active',y===2025);
+  renderOT();
+}
+function getOArr(){ return oYear===2026?O26:O25; }
+function renderOT(){
+  const data=getOArr();
+  $('otBody').innerHTML=data.map((o,i)=>`
+    <tr>
+      <td><strong>${o.lbl}</strong></td>
+      <td style="color:#777;font-size:11px">${o.desc}</td>
+      <td><input class="ai" type="number" step="0.05" min="0" style="width:80px;text-align:right" value="${o.v}"
+          oninput="getOArr()[${i}].v=parseFloat(this.value)||0;this.closest('tr').cells[3].textContent=(parseFloat(this.value)*100).toFixed(0)+'%'"></td>
+      <td style="color:#888;font-size:11px">${(o.v*100).toFixed(0)}%</td>
+    </tr>`).join('');
+}
+function saveOT(){
+  lsSet('o26',O26); lsSet('o25',O25);
+  flash('otSavedMsg');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   MISC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function clearAllFields(){
+  ['f_prep_days','f_shoot_days','f_wrap_days',
+   'f_prep_from','f_prep_to','f_shoot_from','f_shoot_to','f_wrap_from','f_wrap_to',
+   'f_travel','f_pos','f_weekly','f_hourly'].forEach(id=>{ const e=$(id); if(e) e.value=''; });
+  ['f_prep_ot','f_shoot_ot','f_wrap_ot'].forEach(id=>{ const e=$(id); if(e) e.value=0; });
+  ['f_prep_ts','f_shoot_ts','f_wrap_ts'].forEach(id=>{ const e=$(id); if(e) e.value='09:00'; });
+  ['f_prep_te','f_shoot_te','f_wrap_te'].forEach(id=>{ const e=$(id); if(e) e.value='20:00'; });
+  hide('resultsCard');
+}
+
+function populateSelects(){
+  // positions
+  const sel=$('f_pos');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Select job position</option>';
+  R26.forEach(r=>{ const o=document.createElement('option'); o.value=r.p; o.textContent=r.p; if(r.p===cur) o.selected=true; sel.appendChild(o); });
+  // states
+  const ss=$('f_state');
+  const cs=ss.value;
+  ss.innerHTML='<option value="">Select state</option>';
+  STATES.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; if(s===cs) o.selected=true; ss.appendChild(o); });
+}
+
+function flash(id){ show(id); setTimeout(()=>hide(id),2500); }
+function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   IMPORT / EXPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function toggleImportRates(){
+  const p=$('importRatesPanel');
+  const a=$('importRatesArrow');
+  const hidden=p.classList.contains('hidden');
+  p.classList.toggle('hidden',!hidden);
+  a.textContent=hidden?'▲ collapse':'▼ expand';
+}
+function toggleImportOT(){
+  const p=$('importOTPanel');
+  const a=$('importOTArrow');
+  const hidden=p.classList.contains('hidden');
+  p.classList.toggle('hidden',!hidden);
+  a.textContent=hidden?'▲ collapse':'▼ expand';
+}
+
+function dropFile(ev, kind){
+  ev.preventDefault();
+  $('drop'+{rates:'Rates',ot:'OT'}[kind]).classList.remove('drag');
+  const file=ev.dataTransfer.files[0];
+  if(!file) return;
+  readImportFile(file, kind);
+}
+function handleImportRates(inp){ if(inp.files[0]) readImportFile(inp.files[0],'rates'); inp.value=''; }
+function handleImportOT(inp){    if(inp.files[0]) readImportFile(inp.files[0],'ot');    inp.value=''; }
+
+function readImportFile(file, kind){
+  const reader=new FileReader();
+  reader.onload=e=>{ parseImport(e.target.result, file.name, kind); };
+  reader.readAsText(file);
+}
+
+function parseImport(text, fname, kind){
+  const msgId = kind==='rates'?'importRatesMsg':'importOTMsg';
+  const el=$(msgId);
+  try{
+    let parsed;
+    const trimmed=text.trim();
+    if(trimmed.startsWith('[') || trimmed.startsWith('{')){
+      // JSON
+      parsed=JSON.parse(trimmed);
+      if(!Array.isArray(parsed)) throw new Error('JSON must be an array.');
+    } else {
+      // CSV
+      const lines=trimmed.split(/\r?\n/).filter(l=>l.trim());
+      const header=lines[0].split(',').map(s=>s.trim().toLowerCase());
+      parsed=[];
+      for(let i=1;i<lines.length;i++){
+        const cols=lines[i].split(',').map(s=>s.trim());
+        if(kind==='rates'){
+          const pos=cols[header.indexOf('position')]||cols[0]||'';
+          const rate=parseFloat(cols[header.indexOf('rate')]??cols[1]??'0')||0;
+          if(pos) parsed.push({p:pos,r:rate});
+        } else {
+          const type=cols[header.indexOf('type')]||cols[0]||'';
+          const lbl=cols[header.indexOf('label')]||cols[1]||type;
+          const desc=cols[header.indexOf('description')]||cols[2]||'';
+          const v=parseFloat(cols[header.indexOf('surcharge')]??cols[3]??'0')||0;
+          if(type) parsed.push({t:type,lbl,desc,v});
+        }
+      }
+    }
+    if(!parsed.length) throw new Error('No data rows found.');
+
+    if(kind==='rates'){
+      if(rYear===2026) R26=parsed; else R25=parsed;
+      renderRates();
+      el.className='alert alert-ok'; el.textContent=`✓ Imported ${parsed.length} positions from "${fname}". Click Save to apply.`;
+    } else {
+      if(oYear===2026) O26=parsed; else O25=parsed;
+      renderOT();
+      el.className='alert alert-ok'; el.textContent=`✓ Imported ${parsed.length} OT types from "${fname}". Click Save to apply.`;
+    }
+    show(msgId);
+    setTimeout(()=>hide(msgId),4000);
+  } catch(err){
+    el.className='alert alert-err'; el.textContent='Import error: '+err.message;
+    show(msgId);
+    setTimeout(()=>hide(msgId),5000);
+  }
+}
+
+function exportRates(){
+  const data=getRArr();
+  let csv='position,rate\n'+data.map(r=>`"${r.p}",${r.r}`).join('\n');
+  downloadText(csv, `weekly-rates-${rYear}.csv`, 'text/csv');
+}
+function exportOT(){
+  const data=getOArr();
+  let csv='type,label,description,surcharge\n'+data.map(o=>`${o.t},"${o.lbl}","${o.desc}",${o.v}`).join('\n');
+  downloadText(csv, `ot-values-${oYear}.csv`, 'text/csv');
+}
+function downloadText(content, filename, mime){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=filename; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+</script>
+
+<!-- hidden file inputs for import -->
+<input type="file" id="fileImportRates" accept=".csv,.json" style="display:none" onchange="handleImportRates(this)">
+<input type="file" id="fileImportOT"    accept=".csv,.json" style="display:none" onchange="handleImportOT(this)">
+
+<!-- SAVED DETAIL MODAL -->
+<div id="savedModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modalTitle">Saved Calculation</h3>
+      <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-gray" onclick="closeModal()">Close</button>
+      <button class="btn btn-blue" onclick="reuseCalc()">↩ Reuse this calculation</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
