@@ -2214,27 +2214,6 @@
       color: color-mix(in srgb, var(--accent) 72%, var(--text-tertiary));
       letter-spacing: -0.01em;
     }
-    .manual__field-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      width: 100%;
-    }
-    .manual__field-head .manual__label { margin: 0; }
-    .manual__disclose-remove {
-      appearance: none;
-      margin: 0;
-      border: 0;
-      padding: 0;
-      background: transparent;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-tertiary);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .manual__disclose-remove:hover { color: var(--text-secondary); }
     .day-workspace__disclose {
       display: flex;
       align-items: center;
@@ -3827,10 +3806,7 @@
                       <input class="manual__input" id="manual-prep-days" name="prepDays" type="text" inputmode="numeric" placeholder="0" />
                     </label>
                     <div class="manual__field manual__field--period manual-advanced-only is-hidden" id="manual-prep-period-wrap" hidden>
-                      <div class="manual__field-head">
-                        <span class="manual__label">Production period</span>
-                        <button type="button" class="manual__disclose-remove" data-disclose-remove="period" data-type="Prep">Remove</button>
-                      </div>
+                      <span class="manual__label">Production period</span>
                       <div class="manual__control manual__control--period">
                         <input
                           class="manual__input"
@@ -3861,10 +3837,7 @@
                   </div>
                   <div class="manual__field-group manual__field-group--hours">
                     <div class="manual__field manual__field--shift manual-advanced-only is-hidden" id="manual-prep-shift-wrap" hidden>
-                      <div class="manual__field-head">
-                        <span class="manual__label">Shift hours</span>
-                        <button type="button" class="manual__disclose-remove" data-disclose-remove="shift" data-type="Prep">Remove</button>
-                      </div>
+                      <span class="manual__label">Shift hours</span>
                       <div class="manual__shift-row">
                         <div class="manual__control">
                           <input
@@ -3940,10 +3913,7 @@
                       <input class="manual__input" id="manual-shoot-days" name="shootDays" type="text" inputmode="numeric" placeholder="0" />
                     </label>
                     <div class="manual__field manual__field--period manual-advanced-only is-hidden" id="manual-shoot-period-wrap" hidden>
-                      <div class="manual__field-head">
-                        <span class="manual__label">Production period</span>
-                        <button type="button" class="manual__disclose-remove" data-disclose-remove="period" data-type="Shoot">Remove</button>
-                      </div>
+                      <span class="manual__label">Production period</span>
                       <div class="manual__control manual__control--period">
                         <input
                           class="manual__input"
@@ -3974,10 +3944,7 @@
                   </div>
                   <div class="manual__field-group manual__field-group--hours">
                     <div class="manual__field manual__field--shift manual-advanced-only is-hidden" id="manual-shoot-shift-wrap" hidden>
-                      <div class="manual__field-head">
-                        <span class="manual__label">Shift hours</span>
-                        <button type="button" class="manual__disclose-remove" data-disclose-remove="shift" data-type="Shoot">Remove</button>
-                      </div>
+                      <span class="manual__label">Shift hours</span>
                       <div class="manual__shift-row">
                         <div class="manual__control">
                           <input
@@ -4053,10 +4020,7 @@
                       <input class="manual__input" id="manual-wrap-days" name="wrapDays" type="text" inputmode="numeric" placeholder="0" />
                     </label>
                     <div class="manual__field manual__field--period manual-advanced-only is-hidden" id="manual-wrap-period-wrap" hidden>
-                      <div class="manual__field-head">
-                        <span class="manual__label">Production period</span>
-                        <button type="button" class="manual__disclose-remove" data-disclose-remove="period" data-type="Wrap">Remove</button>
-                      </div>
+                      <span class="manual__label">Production period</span>
                       <div class="manual__control manual__control--period">
                         <input
                           class="manual__input"
@@ -4087,10 +4051,7 @@
                   </div>
                   <div class="manual__field-group manual__field-group--hours">
                     <div class="manual__field manual__field--shift manual-advanced-only is-hidden" id="manual-wrap-shift-wrap" hidden>
-                      <div class="manual__field-head">
-                        <span class="manual__label">Shift hours</span>
-                        <button type="button" class="manual__disclose-remove" data-disclose-remove="shift" data-type="Wrap">Remove</button>
-                      </div>
+                      <span class="manual__label">Shift hours</span>
                       <div class="manual__shift-row">
                         <div class="manual__control">
                           <input
@@ -11888,28 +11849,6 @@
         if (manualHideDetails) {
           manualHideDetails.addEventListener("click", function () {
             setManualAdvancedOpen(false);
-          });
-        }
-        var manualForm = document.getElementById("manual-form");
-        if (manualForm) {
-          manualForm.addEventListener("click", function (e) {
-            var removeBtn = e.target.closest("[data-disclose-remove]");
-            if (removeBtn && manualForm.contains(removeBtn)) {
-              e.preventDefault();
-              var removeKind = removeBtn.getAttribute("data-disclose-remove");
-              var removeType = removeBtn.getAttribute("data-type");
-              if (removeKind === "period" && removeType && manualDisclosure[removeType]) {
-                manualDisclosure[removeType].period = false;
-                clearManualDisclosedFields("period", removeType);
-                syncManualDisclosureUi();
-                return;
-              }
-              if (removeKind === "shift" && removeType && manualDisclosure[removeType]) {
-                manualDisclosure[removeType].shift = false;
-                clearManualDisclosedFields("shift", removeType);
-                syncManualDisclosureUi();
-              }
-            }
           });
         }
         syncManualDisclosureUi();
